@@ -9,12 +9,12 @@ use src\views\components\Paragraph;
 
 class QuizView
 {
-    public function show(string|float|null $result = null): string
+    public function show(int $a, int $b, int $c, int $d, string|float|null $result = null): string
     {
-        $Quiz = new Form('/index.php?action=quiz', [
-            new Input('question1', '5 + 5 :', 'text', '', '', false),
-            new Input('question2', '10 / 5 * 5 / 2 :', 'text', '', '', false),
-            new Input('question3', '10x - 5 = 3 :', 'text', '', '', false),
+        $FractionQuiz = new Form('/index.php?action=quiz', [
+            new Input('question1', "$a/$b + $c/$d", 'text', '', '', false),
+            new Input('question2', "$a/$b * $c/$d", 'text', '', '', false),
+            new Input('question3', "$a/$b / $c/$d", 'text', '', '', false),
             new Paragraph([
                 new Button('Soumettre', 'submit'),
             ]),
@@ -31,7 +31,7 @@ class QuizView
         ?>
         
         <h2>Quiz Example</h2>
-        <?= $Quiz ?>
+        <?= $FractionQuiz ?>
 
         <?= $resultParagraph ?>
 
