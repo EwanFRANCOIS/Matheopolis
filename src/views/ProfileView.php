@@ -8,7 +8,6 @@ use src\views\components\Input;
 use src\views\components\Select;
 use src\views\components\Button;
 use src\views\components\Alert;
-use src\views\components\ListComponent;
 
 class ProfileView
 {
@@ -18,7 +17,8 @@ class ProfileView
         private readonly string|array|null $classInfo = null,
         private readonly ?array $students = [],
         private readonly ?array $classes = [],
-        private readonly ?string $createdCode = null
+        private readonly ?string $createdCode = null,
+        private readonly ?string $success = null
     ) {
     }
 
@@ -28,12 +28,14 @@ class ProfileView
         $error = $this->error;
         $classInfo = $this->classInfo;
         $classes = $this->classes;
+        $success = $this->success;
 
         $messages = [];
         if ($error) {
             $messages[] = $error;
         }
         $alertError = new Alert($messages);
+        $alertSuccess = $success ? new Alert([$success], true) : null;
 
         $alertCode = $this->createdCode
             ? new Alert(["Code généré : " . $this->createdCode], true)
@@ -49,7 +51,7 @@ class ProfileView
         }
 
         $formClass = new Form('index.php?action=profile&subaction=generate_code', [
-            new Input('className', 'Nom de la classe :', 'text', 'Ex : Seconde B', '', true),
+            new Input(name: 'className',label: 'Nom de la classe :', type: 'text',placeholder: 'Ex : Seconde B', required: true),
             new Select('level', 'Niveau :', [
                 'college' => 'Cycle Collège',
                 'seconde' => 'Lycée : Seconde',
@@ -59,10 +61,14 @@ class ProfileView
             new Button($buttonLabel, 'submit'),
         ]);
 
+        $alertStudentInit = new Alert([
+            "Le mot de passe initial de l'élève est automatiquement le code de sa classe. Il choisira son propre mot de passe lors de sa première connexion à son compte."
+        ], true);
+
         $formCreateStudent = new Form('index.php?action=profile', [
-            new Input('action_type', '', 'hidden', '', 'create_student'),
-            new Input('pseudo', 'Pseudo de l\'élève :', 'text', 'Entrez le pseudo', '', true),
-            new Input('password', 'Mot de passe temporaire :', 'password', 'Mot de passe', '', true),
+            new Input(name: 'action_type',type : 'hidden',value: 'create_student'),
+            new Input(name: 'pseudo', label: 'Pseudo de l\'élève :', type: 'text',placeholder: 'Entrez le pseudo', required: true),
+
             new Select('code', 'Classe :', $classOptions),
             new Button('Créer l\'élève', 'submit'),
         ]);
@@ -72,9 +78,9 @@ class ProfileView
         $formImportClass = new Form(
             'index.php?action=profile',
             [
-                new Input('action_type', '', 'hidden', '', 'import_csv'),
+                new Input(name:'action_type',type: 'hidden', value: 'import_csv'),
                 new Select('code', 'Classe :', $classOptions),
-                new Input('fichier_eleves', 'Fichier CSV :', 'file', '', '', true),
+                new Input(name: 'fichier_eleves', label: 'Fichier CSV :',type:  'file', required: true),
                 new Button('Importer la liste', 'submit'),
             ],
             'post',
@@ -98,6 +104,10 @@ class ProfileView
 
 <?php if ($error) : ?>
     <?= $alertError ?>
+<?php endif; ?>
+
+<?php if ($alertSuccess !== null) : ?>
+    <?= $alertSuccess ?>
 <?php endif; ?>
 
 <div class="cards equal">
@@ -130,7 +140,28 @@ class ProfileView
                                 </div>
                                 <p class="small red"><?= htmlspecialchars($class['cycle']) ?></p>
                                 <?php if (!empty($class['students'])) : ?>
-                                    <?= new ListComponent($class['students']) ?>
+                                    <ul class="student-list">
+                                        <?php foreach ($class['students'] as $student) : ?>
+                                            <?php
+                                            $formResetStudent = new Form('index.php?action=profile', [
+                                                new Input(name: 'action_type', type: 'hidden', value: 'reset_student_password'),
+                                                new Input(name: 'student_id', type: 'hidden', value: (string) $student['id']),
+                                                new Button('Réinitialiser MDP', 'submit', class: 'btn-sm'),
+                                            ]);
+                                            ?>
+                                            <li class="student-item">
+                                                <div class="student-info">
+                                                    <span class="student-name"><?= htmlspecialchars($student['username']) ?></span>
+                                                    <span class="student-status">
+                                                        <?= $student['needsPasswordSetup'] ? 'En attente de mot de passe' : 'Mot de passe défini' ?>
+                                                    </span>
+                                                </div>
+                                                <div class="student-actions">
+                                                    <?= $formResetStudent ?>
+                                                </div>
+                                            </li>
+                                        <?php endforeach; ?>
+                                    </ul>   
                                 <?php else : ?>
                                     <p><em>Aucun élève inscrit pour le moment.</em></p>
                                 <?php endif; ?>
@@ -148,6 +179,7 @@ class ProfileView
                 <div class="card notebook">
                     <span class="small">INSCRIPTION</span>
                     <h2>Ajouter un élève</h2>
+                    <?= $alertStudentInit ?>
                     <?= $formCreateStudent ?>
 
                     <h2 style="margin-top: 32px;">Importer un fichier CSV</h2>

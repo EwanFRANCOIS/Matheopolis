@@ -2,8 +2,10 @@
 
 namespace src\models;
 
+use src\core\ExceptionDatabaseController;
 use PDO;
 use src\core\DatabaseConnection;
+use Exception;
 
 
 /**
@@ -64,7 +66,7 @@ class ClassModel{
      */
     public function getClassesByTeacher(int $teacherId): array
     {
-        $sql = "SELECT c.classCode, c.name, c.cycle, u.username
+        $sql = "SELECT c.classCode, c.name, c.cycle,u.id AS student_id, u.username, u.password AS student_password
                 FROM classes c
                 LEFT JOIN users u
                     ON u.code_classe = c.classCode AND u.role = 'student'
@@ -84,8 +86,12 @@ class ClassModel{
                     'students' => []
                 ];
             }
-            if ($row['username'] !== null) {
-                $classes[$classCode]['students'][] = $row['username'];
+            if ($row['student_id'] !== null && $row['username']!== null) {
+                $classes[$classCode]['students'][] = [
+                    'id' => (int) $row['student_id'],
+                    'username' => $row['username'],
+                    'needsPasswordSetup' => $row['student_password'] !== null && password_verify($classCode, (string) $row['student_password']),
+                ];
             }
         }
 
@@ -126,16 +132,22 @@ class ClassModel{
 
     /**
     * Permet à l'enseignant de créer directement un compte élève rattaché à sa classe.
+    * Le mot de passe initial correspond au code de la classe jusqu'à la première connexion.
     * @param int $teacherId Identifiant associé au professeur
     * @param string $pseudo Pseudonyme de l'élève
-    * @param string $password Mot de passe de l'élève
     * @param string $codeClasse Code pour rejoindre la classe
     * @return bool True si l'élève a été créé, false sinon
     */
         
-    public function createStudent(int $teacherId, string $pseudo, string $password, string $codeClasse): bool
+    public function createStudent(int $teacherId, string $pseudo, string $codeClasse): bool
     {
-        $classStatement = $this->connection->getConnection()->prepare(
+        $pseudo = trim($pseudo);
+        if ($pseudo === '') {
+            throw new \RuntimeException('Veuillez indiquer un pseudonyme valide.');
+        }
+
+        $pdo = $this->connection->getConnection();
+        $classStatement = $pdo->prepare(
             'SELECT 1 FROM classes WHERE classCode = :code AND teacher_id = :teacher_id LIMIT 1'
         );
         $classStatement->execute([
@@ -146,15 +158,64 @@ class ClassModel{
             throw new \RuntimeException('Le code de classe ne correspond pas à cet enseignant.');
         }
 
+         $checkStatement = $pdo->prepare('SELECT 1 FROM users WHERE username = :username LIMIT 1');
+        $checkStatement->execute([':username' => $pseudo]);
+        if ($checkStatement->fetchColumn() !== false) {
+            throw new \RuntimeException('Ce pseudonyme est déjà utilisé.');
+        }
+
         $sql = "INSERT INTO users (username, password, role, code_classe) VALUES (:username, :password, 'student', :code_classe)";
-        $statement = $this->connection->getConnection()->prepare($sql);
+        $statement = $pdo->prepare($sql);
 
         return $statement->execute([
             ':username' => $pseudo,
-            ':password' => password_hash($password, PASSWORD_DEFAULT),
+            ':password' => password_hash($codeClasse, PASSWORD_DEFAULT),
             ':code_classe' => $codeClasse
         ]);
     }
+
+
+    /**
+     * Réinitialise le mot de passe d'un élève avec le code de sa classe.
+     *
+     * @param int $teacherId Identifiant de l'enseignant propriétaire de la classe
+     * @param int $studentId Identifiant de l'élève
+     * @return string Pseudonyme de l'élève réinitialisé
+     */
+    public function resetStudentPassword(int $teacherId, int $studentId): string
+    {
+        $pdo = $this->connection->getConnection();
+        $sql = "SELECT u.username, c.classCode
+                FROM users u
+                INNER JOIN classes c ON u.code_classe = c.classCode
+                WHERE u.id = :student_id
+                  AND u.role = 'student'
+                  AND c.teacher_id = :teacher_id
+                LIMIT 1";
+        $statement = $pdo->prepare($sql);
+        $statement->execute([
+            ':student_id' => $studentId,
+            ':teacher_id' => $teacherId,
+        ]);
+
+        $student = $statement->fetch(PDO::FETCH_ASSOC);
+        if (!$student) {
+            throw new \RuntimeException('Élève introuvable dans vos classes.');
+        }
+
+        $updateStatement = $pdo->prepare(
+            "UPDATE users SET password = :password WHERE id = :student_id AND role = 'student'"
+        );
+        if (!$updateStatement->execute([
+            ':password' => password_hash($student['classCode'], PASSWORD_DEFAULT),
+            ':student_id' => $studentId,
+        ])) {
+            throw new ExceptionDatabaseController('Impossible de réinitialiser le mot de passe de l\'élève.');
+        }
+
+        return (string) $student['username'];
+    }
+
 
     /**
      * Nettoie et formate un identifiant unique sous la forme nom.prenom.

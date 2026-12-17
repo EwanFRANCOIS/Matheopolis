@@ -43,6 +43,10 @@ class Request {
             session_destroy();
         }
     }
+
+    public function unsetSession(string $key): void {
+        unset($_SESSION[$key]);
+    }
 }
 
 ?>
