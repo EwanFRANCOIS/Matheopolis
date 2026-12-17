@@ -8,34 +8,46 @@ skinparam linetype polyline
 ' --- 1. MODÈLES (EN HAUT) ---
 package "Modèles (Models)" as PkgModels {
     class ClassModel {
-        -$db: PDO
         -$connection: DatabaseConnection
         +__construct($connection: DatabaseConnection)
-        +updateTeacherClassCode($teacherId: int, $codeClasse: string): bool
-        +getStudentsByTeacher($teacherId: int): array
-        +createStudent($teacherId: int, $pseudos: string, $password: string, $codeClasse: string): bool
+        +addClass($teacherId: int, $nomClasse: string, $cycle: string): string
+        +getClassesByTeacher($teacherId: int): array
+        +getClassInfo($studentId: int): ?array
+        +getClassCodeByTeacher($teacherId: int): ?string
+        +createStudent($teacherId: int, $pseudo: string, $password: string, $codeClasse: string): bool
+        +formatPseudo($nom: string, $prenom: string): string
+        +importStudentsCsv($teacherId: int, $codeClasse: string, $csvFilePath: string): int
     }
     class DeleteModel {
         -$connection: DatabaseConnection
         +__construct($connection: DatabaseConnection)
-        +getDelete($_login: string, $password: string): ?bool
+        +getDelete($id: int, $password: string): bool
     }
     class ForgotPasswordModel {
         -$connection: DatabaseConnection
         +__construct($connection: DatabaseConnection)
-        +saveTokenInDatabase($email: string, $token: string): bool
+        -saveTokenInDataBase($email: string, $token: string): bool
+        +sendMail($to: string): bool
         +verifyTokenAndChangePassword($token: string, $newPassword: string): bool
     }
     class LoginModel {
         -$connection: DatabaseConnection
         +__construct($connection: DatabaseConnection)
-        +getConnection($_login: string, $_password: string): ?object
+        +getConnection($_login: string, $Password: string, $isEmail: bool): ?object
+    }
+    class SaveModel {
+        +createSaveFile($id: string): int
+        +readSaveFile($id: string): int
     }
     class SignupModel {
         -$connection: DatabaseConnection
         +__construct($connection: DatabaseConnection)
-        +getSignup($_login: string, $_password: string, $_isTeacher: bool): bool
-        +getUserByEmail($email: string): ?array
+        +getSignup($_login: string, $_password: string, $_isTeacher: bool): object
+    }
+    class StoryModel {
+        +readDialogue($n: int, $file: string): string
+        +getAvatar($character_id: int, $file: string): string
+        +getPersonaName($character_id: int, $file: string): string
     }
 }
 
@@ -52,6 +64,11 @@ package "Contrôleurs (Controllers)" as PkgControllers {
         +execute($request: Request): Response
     }
     class BookController {
+        -$view: View
+        +__construct($view: View)
+        +execute($request: Request): Response
+    }
+    class ConversionController {
         -$view: View
         +__construct($view: View)
         +execute($request: Request): Response
@@ -79,12 +96,27 @@ package "Contrôleurs (Controllers)" as PkgControllers {
     class LogoutController {
         +execute($request: Request): Response
     }
+    class MentionsController {
+        -$view: View
+        +__construct($view: View)
+        +execute($request: Request): Response
+    }
     class ProfileController {
         -$view: View
         +__construct($view: View)
         +execute($request: Request): Response
     }
+    class QuizController {
+        -$view: View
+        +__construct($view: View)
+        +execute($request: Request): Response
+    }
     class SignupController {
+        -$view: View
+        +__construct($view: View)
+        +execute($request: Request): Response
+    }
+    class StoryController {
         -$view: View
         +__construct($view: View)
         +execute($request: Request): Response
@@ -102,10 +134,13 @@ package "Vues (Views)" as PkgViews {
         +show(): string
     }
     class ActivityView {
-        +show($result: string|float|null): string
+        +show(): string
     }
     class BookView {
         +show(): string
+    }
+    class ConversionView {
+        +show($result: string|float|null): string
     }
     class DeleteView {
         +show($error: ?string): string
@@ -123,14 +158,20 @@ package "Vues (Views)" as PkgViews {
     class LoginView {
         +show($error: ?string): string
     }
+    class MentionsView {
+        +show(): string
+    }
     class ProfileView {
         +show(...): string
+    }
+    class QuizView {
+        +show($result: string|float|null): string
     }
     class SignupView {
         +show($error: ?string): string
     }
     class StoryView {
-        +show($activites: array): string
+        +show($n: int): string
     }
     class WorldView {
         +show(...): string
@@ -168,6 +209,7 @@ package "Core / Entrée" {
         +{static} fromGlobals(): self
         +get($key: string, $default)
         +post($key: string, $default)
+        +session($key: string, $default: mixed): mixed
         +setSession($key: string, $value: mixed): void
         +destroySession(): void
     }
@@ -225,8 +267,19 @@ package "Composants UI" {
     class Form {
         +render(): string
     }
-    class Input {}
+    class Input {
+        +render(): string
+    }
     class Alert {
+        +render(): string
+    }
+    class Image {
+        +render(): string
+    }
+    class ListComponent {
+        +render(): string
+    }
+    class Tile {
         +render(): string
     }
 }
@@ -250,6 +303,9 @@ Component <|-- Input
 Component <|-- Button
 Component <|-- Form
 Component <|-- Alert
+Component <|-- Image
+Component <|-- ListComponent
+Component <|-- Tile
 
 
 ' --- LIAISONS BASE DE DONNÉES -> MODÈLES ---
@@ -271,12 +327,17 @@ AccountController -down-> AccountView
 ActivityController -down-> ActivityView
 BookController -down-> BookView
 BookController -down-> StoryView
+ConversionController -down-> ConversionView
 DeleteController -down-> DeleteView
 ForgotPasswordController -down-> ForgotPasswordView
 HomepageController -down-> HomepageView
 LoginController -down-> LoginView
+MentionsController -down-> MentionsView
 ProfileController -down-> ProfileView
+QuizController -down-> QuizView
 SignupController -down-> SignupView
+StoryController -down-> StoryView
+StoryView -up-> StoryModel
 WorldController -down-> WorldView
 
 @enduml
