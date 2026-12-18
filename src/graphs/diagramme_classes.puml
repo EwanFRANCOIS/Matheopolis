@@ -5,7 +5,6 @@ skinparam ranksep 35
 skinparam packageStyle rectangle
 skinparam linetype polyline
 
-' --- 1. MODÈLES (EN HAUT) ---
 package "Modèles (Models)" as PkgModels {
     class ClassModel {
         -$connection: DatabaseConnection
@@ -51,7 +50,6 @@ package "Modèles (Models)" as PkgModels {
     }
 }
 
-' --- 2. CONTRÔLEURS (AU MILIEU) ---
 package "Contrôleurs (Controllers)" as PkgControllers {
     class AccountController {
         -$view: View
@@ -128,7 +126,6 @@ package "Contrôleurs (Controllers)" as PkgControllers {
     }
 }
 
-' --- 3. VUES (EN BAS) ---
 package "Vues (Views)" as PkgViews {
     class AccountView {
         +show(): string
@@ -178,11 +175,9 @@ package "Vues (Views)" as PkgViews {
     }
 }
 
-' --- CONTRAINTES D'ALIGNEMENT DES COUCHES MVC ---
 PkgModels -[hidden]down-> PkgControllers
 PkgControllers -[hidden]down-> PkgViews
 
-' --- NOYAU & CONFIGURATION ---
 package "Core / Entrée" {
     class Index <<Entry Point>> {}
     class Autoloader {
@@ -241,7 +236,6 @@ package "Core / Entrée" {
     }
 }
 
-' --- COMPOSANTS UI ---
 package "Composants UI" {
     class Component {
         +render(): string
@@ -284,14 +278,12 @@ package "Composants UI" {
     }
 }
 
-' --- EXCEPTIONS ---
 package "Exceptions" {
     class Exception {}
     class ExceptionDatabaseController {}
     Exception <|-- ExceptionDatabaseController
 }
 
-' --- RELATIONS NOYAU & COMPOSANTS ---
 PDO <|-- DatabaseConnection
 View --> Layout : utilise >
 Component <|-- Link
@@ -308,21 +300,18 @@ Component <|-- ListComponent
 Component <|-- Tile
 
 
-' --- LIAISONS BASE DE DONNÉES -> MODÈLES ---
 DatabaseConnection --> ClassModel
 DatabaseConnection --> DeleteModel
 DatabaseConnection --> ForgotPasswordModel
 DatabaseConnection --> LoginModel
 DatabaseConnection --> SignupModel
 
-' --- LIAISONS CONTRÔLEURS -> MODÈLES (VERS LE HAUT) ---
 DeleteController -up-> DeleteModel
 ForgotPasswordController -up-> ForgotPasswordModel
 LoginController -up-> LoginModel
 ProfileController -up-> ClassModel
 SignupController -up-> SignupModel
 
-' --- LIAISONS CONTRÔLEURS -> VUES (VERS LE BAS) ---
 AccountController -down-> AccountView
 ActivityController -down-> ActivityView
 BookController -down-> BookView

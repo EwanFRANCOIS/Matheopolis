@@ -1,0 +1,89 @@
+@startuml
+top to bottom direction
+skinparam nodesep 15
+skinparam ranksep 35
+skinparam packageStyle rectangle
+skinparam linetype polyline
+
+package "Modèles (Models)" as PkgModels {
+    class LoginModel {
+        -$connection: DatabaseConnection
+        +__construct($connection: DatabaseConnection)
+        +getConnection($_login: string, $Password: string, $isEmail: bool): ?object
+    }
+}
+
+package "Contrôleurs (Controllers)" as PkgControllers {
+    class LoginController {
+        -$view: View
+        +__construct($view: View)
+        +execute($request: Request): Response
+    }
+}
+
+package "Vues (Views)" as PkgViews {
+    class LoginView {
+        +show($error: ?string): string
+    }
+}
+
+PkgModels -[hidden]down-> PkgControllers
+PkgControllers -[hidden]down-> PkgViews
+
+package "Core / Entrée" {
+    class DatabaseConnection {
+        -$connection: ?PDO
+        -$instance: ?DatabaseConnection
+        -__construct()
+        +{static} getInstance(): DatabaseConnection
+        +getConnection(): PDO
+    }
+    class Request {
+        +$method: string
+        +$path: string
+        +$get: array
+        +$post: array
+        +$headers: array
+        +__construct(...)
+        +{static} fromGlobals(): self
+        +get($key: string, $default)
+        +post($key: string, $default)
+        +session($key: string, $default: mixed): mixed
+        +setSession($key: string, $value: mixed): void
+        +destroySession(): void
+    }
+    class Response {
+        -$content: string
+        -$statusCode: int
+        -$headers: array
+        +__construct($content: string, $statusCode: int, $headers: array)
+        +{static} redirect($url: string): self
+        +send(): void
+    }
+    class View {
+        -$userEmail: ?string
+        +__construct($userEmail: ?string)
+        +render($title: string, $content: string, $status: int): Response
+    }
+    class Layout {
+        -$title: string
+        -$content: string
+        -$userEmail: ?string
+        +__construct($title: string, $content: string, $userEmail: ?string)
+        +show($status: int): Response
+    }
+}
+
+View --> Layout : utilise >
+
+DatabaseConnection --> LoginModel
+
+LoginController -up-> LoginModel
+
+LoginController -down-> LoginView
+
+LoginController --> Request : utilise >
+LoginController --> Response : retourne >
+LoginController --> View : utilise >
+
+@enduml

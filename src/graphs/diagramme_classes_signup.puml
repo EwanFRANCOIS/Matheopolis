@@ -1,0 +1,89 @@
+@startuml
+top to bottom direction
+skinparam nodesep 15
+skinparam ranksep 35
+skinparam packageStyle rectangle
+skinparam linetype polyline
+
+package "Models" as PkgModels {
+    class SignupModel {
+        -$connection: DatabaseConnection
+        +__construct($connection: DatabaseConnection)
+        +getSignup($_login: string, $_password: string, $_isTeacher: bool): object
+    }
+}
+
+package "Controllers" as PkgControllers {
+    class SignupController {
+        -$view: View
+        +__construct($view: View)
+        +execute($request: Request): Response
+    }
+}
+
+package "Views" as PkgViews {
+    class SignupView {
+        +show($error: ?string): string
+    }
+}
+
+PkgModels -[hidden]down-> PkgControllers
+PkgControllers -[hidden]down-> PkgViews
+
+package "Core" {
+    class DatabaseConnection {
+        -$connection: ?PDO
+        -$instance: ?DatabaseConnection
+        -__construct()
+        +{static} getInstance(): DatabaseConnection
+        +getConnection(): PDO
+    }
+    class Request {
+        +$method: string
+        +$path: string
+        +$get: array
+        +$post: array
+        +$headers: array
+        +__construct(...)
+        +{static} fromGlobals(): self
+        +get($key: string, $default)
+        +post($key: string, $default)
+        +session($key: string, $default: mixed): mixed
+        +setSession($key: string, $value: mixed): void
+        +destroySession(): void
+    }
+    class Response {
+        -$content: string
+        -$statusCode: int
+        -$headers: array
+        +__construct($content: string, $statusCode: int, $headers: array)
+        +{static} redirect($url: string): self
+        +send(): void
+    }
+    class View {
+        -$userEmail: ?string
+        +__construct($userEmail: ?string)
+        +render($title: string, $content: string, $status: int): Response
+    }
+    class Layout {
+        -$title: string
+        -$content: string
+        -$userEmail: ?string
+        +__construct($title: string, $content: string, $userEmail: ?string)
+        +show($status: int): Response
+    }
+}
+
+View --> Layout : utilise >
+
+DatabaseConnection --> SignupModel
+
+SignupController -up-> SignupModel
+
+SignupController -down-> SignupView
+
+SignupController --> Request : utilise >
+SignupController --> Response : retourne >
+SignupController --> View : utilise >
+
+@enduml
