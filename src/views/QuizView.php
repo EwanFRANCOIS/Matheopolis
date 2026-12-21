@@ -6,34 +6,89 @@ use src\views\components\Button;
 use src\views\components\Form;
 use src\views\components\Input;
 use src\views\components\Paragraph;
+use src\views\components\Link;
+use src\views\components\Tile;
 
 class QuizView
 {
     public function show(int $a, int $b, int $c, int $d, string|float|null $result = null): string
     {
-        $FractionQuiz = new Form('/index.php?action=quiz', [
-            new Input('question1', "$a/$b + $c/$d", 'text', '', '', false),
-            new Input('question2', "$a/$b * $c/$d", 'text', '', '', false),
-            new Input('question3', "$a/$b / $c/$d", 'text', '', '', false),
-            new Paragraph([
-                new Button('Soumettre', 'submit'),
-            ]),
+
+        $choixNombreQuestions = new Form('/index.php?action=quiz', [
+            new Input(
+                    name: 'choixQuestion',
+                    label: 'Choisissez le nombre de questions que vous voulez générer : ',
+                    type: 'text',
+                    id: 'choixQuestion'
+            ),
+            new Input(
+                name: 'typeQuiz',
+                type: 'hidden'
+            ),
+
+            new Button(
+                    label: 'Envoyer',
+                    type: 'submit'
+            )
         ]);
 
+        /*
         $resultParagraph = '';
         if ($result !== null) {
             $resultParagraph = new Paragraph([
                 "Votre score est : " . htmlspecialchars((string)$result) . "/3"
             ]);
         }
+        */
+
+        $quizTypeChoice = [
+            new Tile(
+                href: null,
+                symbol: '10²',
+                title: 'puissance',
+                description: 'calcul de puissances',
+                id: 'quizPuissance'
+            ),
+            new Tile(
+                    href: null,
+                    symbol: '2x - 5',
+                    title: 'dérivée',
+                    description: 'calcul de dérivées',
+                    id: 'quizDerivee'
+            ),
+            new Tile(
+                    href: null,
+                    symbol: '1 + n',
+                    title: 'Suites logiques',
+                    description: 'calcul de suite logique',
+                    id: 'quizSuiteLogique'
+            )
+        ];
 
         ob_start();
         ?>
         
-        <h2>Quiz Example</h2>
-        <?= $FractionQuiz ?>
+        <h2>Choisir votre type d'exercice</h2>
 
-        <?= $resultParagraph ?>
+        <div class="tile-grid">
+            <?= implode('', $quizTypeChoice) ?>
+        </div>
+
+        <div id="d1" class="card form-area activity-panel" hidden>
+            <h2>Questions</h2>
+            <?= $choixNombreQuestions ?>
+
+        </div>
+
+        <script>
+            const btnPuissance = document.getElementById('quizPuissance');
+            const quiz = document.getElementById('d1');
+            const typeQuiz = document.getElementById('quizPuissance').value = 'puissance';
+
+            btnPuissance.addEventListener('click', () => {
+                quiz.hidden = !quiz.hidden;
+            })
+        </script>
 
         <?php
         return ob_get_clean();

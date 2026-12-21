@@ -18,36 +18,26 @@ class QuizController
 
         $error = null;
 
-        $a = rand(1, 50);
-        $b = rand(1, 50);
-        $c = rand(1, 50);
-        $d = rand(1, 50);
-
-        $question1 = '';
-        $question2 = '';
-        $question3 = '';
-
+        $choixQuestion = '';
 
         if ($request->method === 'POST') {
-            $question1 = trim((string)$request->post('question1'));
-            $question2 = trim((string)$request->post('question2'));
-            $question3 = trim((string)$request->post('question3'));
+            $choixQuestion = trim((string)$request->post('choixQuestion'));
+            $typeQuiz = trim((string)$request->post('typeQuiz'));
         }
         $score = 0;
 
-        if ($question1 === ($a / $b) + ($c / $d)) {
-            $score++;
-        }
+        if ($choixQuestion !== '') {
+            if ($typeQuiz === 'puissance') {
+                $a = 10;
+                $b = 10;
+                $c = rand(1, 50);
+                $d = rand(1, 50);
 
-        if ($question2 === ($a / $b) * ($c / $d)) {
-            $score++;
-        }
 
-        if ($question3 === ($a / $b) / ($c / $d)) {
-            $score++;
+            }
         }
         
-        $vue = (new QuizView())->show($a, $b, $c, $d, $score);
+        $vue = (new QuizView())->show($score);
         return $this->view->render('Quiz', $vue);
     }
 } 
