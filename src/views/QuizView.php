@@ -11,8 +11,13 @@ use src\views\components\Tile;
 
 class QuizView
 {
-    public function show(int $a, int $b, int $c, int $d, string|float|null $result = null): string
+    public function show(string | array $questions): string
     {
+
+        $answer = new Input(
+                name: 'reponse',
+                type: 'text'
+        );
 
         $choixNombreQuestions = new Form('/index.php?action=quiz', [
             new Input(
@@ -77,16 +82,30 @@ class QuizView
         <div id="d1" class="card form-area activity-panel" hidden>
             <h2>Questions</h2>
             <?= $choixNombreQuestions ?>
+        </div>
 
+        <!-- On affiche les questions gen a partir du controleurs -->
+        <div class="card form-area activity-panel">
+            <?php
+            if ($questions !== []):
+            ?>
+            <ol>
+                <?php
+                foreach ($questions as $question): ?>
+                <li><?= $question ?><?= $answer ?></li>
+                <?php endforeach; ?>
+            </ol>
+            <?php endif; ?>
         </div>
 
         <script>
             const btnPuissance = document.getElementById('quizPuissance');
             const quiz = document.getElementById('d1');
-            const typeQuiz = document.getElementById('quizPuissance').value = 'puissance';
+            const typeQuiz = document.getElementById('typeQuiz');
 
             btnPuissance.addEventListener('click', () => {
                 quiz.hidden = !quiz.hidden;
+                typeQuiz.value = 'puissance';
             })
         </script>
 
