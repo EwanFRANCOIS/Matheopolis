@@ -11,14 +11,8 @@ use src\views\components\Tile;
 
 class QuizView
 {
-    public function show(string | array $questions): string
+    public function show(array $questions, ?int $score): string
     {
-
-        $answer = new Input(
-                name: 'reponse',
-                type: 'text'
-        );
-
         $choixNombreQuestions = new Form('/index.php?action=quiz', [
             new Input(
                     name: 'choixQuestion',
@@ -33,18 +27,11 @@ class QuizView
 
             new Button(
                     label: 'Envoyer',
-                    type: 'submit'
-            )
+                    type: 'submit',
+                    name: 'quizAction',
+                    value: 'generate'
+            ),
         ]);
-
-        /*
-        $resultParagraph = '';
-        if ($result !== null) {
-            $resultParagraph = new Paragraph([
-                "Votre score est : " . htmlspecialchars((string)$result) . "/3"
-            ]);
-        }
-        */
 
         $quizTypeChoice = [
             new Tile(
@@ -89,12 +76,25 @@ class QuizView
             <?php
             if ($questions !== []):
             ?>
-            <ol>
-                <?php
-                foreach ($questions as $question): ?>
-                <li><?= $question ?><?= $answer ?></li>
-                <?php endforeach; ?>
-            </ol>
+            <form action="/index.php?action=quiz" method="post">
+                <input type="hidden" name="quizAction" value="verify">
+                <p>Entrez la puissance de 10 en résultat</p>
+                <ol>
+                    <?php foreach ($questions as $i => $question): ?>
+                    <li>
+                        <?= $question['question'] ?>
+                        <?= new Input(
+                            name: 'reponses[' . $i . ']',
+                            type: 'number'
+                        ) ?>
+                    </li>
+                    <?php endforeach; ?>
+                </ol>
+                <?= new Button(label: 'Vérifier réponses', type: 'submit') ?>
+            </form>
+            <?php if ($score !== null): ?>
+                <p>Votre score : <?= $score ?>/<?= count($questions) ?></p>
+            <?php endif; ?>
             <?php endif; ?>
         </div>
 
