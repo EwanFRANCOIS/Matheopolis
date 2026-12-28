@@ -21,6 +21,8 @@ class QuizController
 
         $choixQuestion = '';
 
+        $typeQuiz = null;
+
         // Mettre toutes les questions qui seront gen dans un tableau
         $questions = [];
 
@@ -30,13 +32,13 @@ class QuizController
         }
         $score = 0;
 
-        if ($nombreQuestion !== '') {
-            if ($typeQuiz === 'puissance') {
-                for ($i = 0; $i < $nombreQuestion; $i++) {
-                    $questions[] = $this->genererQuestion($typeQuiz);
-                }
+
+        if ($typeQuiz === 'puissance') {
+            for ($i = 0; $i < $nombreQuestion; $i++) {
+                $questions[] = $this->genererQuestion($typeQuiz);
             }
         }
+
         
         $vue = (new QuizView())->show($questions);
         return $this->view->render('Quiz', $vue);
