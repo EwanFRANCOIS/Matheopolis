@@ -9,7 +9,7 @@ use src\views\components\Paragraph;
 
 class ConversionView
 {
-    public function show(string|float|null $result = null): string
+    public function show(array | null $questions, string | null $score): string
     {
         $zoneCoffre = new Form('/index.php?action=conversion', [
             new input(
@@ -51,6 +51,16 @@ class ConversionView
                 type: 'button'
         );
 
+        $paragrapheTorchQuestion = new Paragraph([
+                "Réalisez les trois conversions ci-dessous pour trouver les deux premier chiffres du code !"
+        ]);
+
+        $buttonVerif = new Button(
+          label: 'Vérifier',
+          type: 'submit',
+          id: 'boutonVerif'
+        );
+
         ob_start();
         ?>
         
@@ -69,7 +79,20 @@ class ConversionView
             </div>
 
             <div id="wall-right" class="wall-view wall-view--right" hidden>
-                <p>Mur de droite</p>
+                <!-- Question conversion base et torches qui s'allument -->
+                <ol>
+                    <?php foreach ($questions as $question): ?>
+                    <li>
+                        <?= $question['enonce'] ?>
+                        <?= new Input(
+                                name: 'answers',
+                                type: 'text',
+                                id: 'binary'
+                        )?>
+                    </li>
+                    <?php endforeach; ?>
+                    <?= $buttonVerif ?>
+                </ol>
             </div>
 
             <?= $leftArrow ?>
@@ -107,6 +130,13 @@ class ConversionView
                 } else if (currentWall === 'right') {
                     showWall('front');
                 }
+            });
+
+            // Accepte que les nombres binaire 0 et 1 pour les questions des torches
+            document.querySelectorAll('#wall-right input').forEach((input) => {
+               input.addEventListener('input', () => {
+                   input.value = input.value.replace(/[^01]/g, '');
+               });
             });
         </script>
 

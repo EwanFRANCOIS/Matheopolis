@@ -699,6 +699,17 @@ footer {
     cursor: default;
 }
 
+#wall-right form {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    width: min(80%, 500px);
+    transform: translate(-50%, -50%);
+}
+
 .door {
     position: absolute;
     inset: 5% 10% 3%;
