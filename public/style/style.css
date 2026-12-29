@@ -639,3 +639,120 @@ footer {
         width: 100%;
     }
 }
+
+
+/* --- JEU CONVERSION, LE CSS EST FAIT A L'IA SI VOUS VOULEZ CHANGEZ N'HESITEZ PAS--- */
+.conversion-board {
+    position: relative;
+    width: min(100%, 1024px);
+    aspect-ratio: 4 / 3;
+    margin: 0 auto;
+    overflow: hidden;
+}
+
+.wall-view {
+    position: absolute;
+    inset: 0;
+}
+
+.wall-view p {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    margin: 0;
+    transform: translate(-50%, -50%);
+    color: var(--gold);
+}
+
+.wall-view[hidden] {
+    display: none;
+}
+
+.wall-arrow {
+    position: absolute;
+    z-index: 2;
+    top: 50%;
+    display: grid;
+    width: 48px;
+    height: 48px;
+    place-items: center;
+    transform: translateY(-50%);
+    border: 1px solid var(--gold-dim);
+    border-radius: 50%;
+    background: var(--card);
+    color: var(--gold);
+    font-size: 2rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.wall-arrow--left {
+    left: 1%;
+}
+
+.wall-arrow--right {
+    right: 1%;
+}
+
+.wall-arrow:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
+.door {
+    position: absolute;
+    inset: 5% 10% 3%;
+    box-sizing: border-box;
+    border: 2px solid var(--gold);
+    border-bottom: 0;
+    border-radius: 50% 50% 0 0 / 28% 28% 0 0;
+}
+
+.door::before {
+    content: "";
+    position: absolute;
+    top: 56%;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: var(--gold-dim);
+    box-shadow: 0 7px var(--gold-dim);
+}
+
+.conversion-safe {
+    position: absolute;
+    top: 56%;
+    left: 50%;
+    width: min(60%, 520px);
+    box-sizing: border-box;
+    transform: translate(-50%, -50%);
+    z-index: 1;
+}
+
+.conversion-safe form {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: end;
+}
+
+.conversion-safe form > div {
+    min-width: 0;
+    text-align: center;
+}
+
+.conversion-safe form input {
+    aspect-ratio: 1;
+    padding: 4px;
+    text-align: center;
+}
+
+.conversion-safe form button {
+    grid-column: 1 / -1;
+}
+
+@media (max-width: 600px) {
+    .conversion-safe {
+        top: 56%;
+        width: 85%;
+    }
+}

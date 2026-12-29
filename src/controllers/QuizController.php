@@ -50,22 +50,6 @@ class QuizController
             }
         }
 
-
-        // Compter le nombre de bonne réponses
-        $answers = $request->post('reponses', []);
-
-        foreach ($questions as $i => $question) {
-            $waitedAnswer = $question['operateur'] === '*'
-                ? $question['b'] + $question['c']
-                : $question['c'] - $question['b'];
-
-            $answer = filter_var($answers[$i] ?? null, FILTER_SANITIZE_NUMBER_INT);
-
-            if ($answer !== false && $answer === $waitedAnswer) {
-                $score ++;
-            }
-        }
-
         $vue = (new QuizView())->show($questions, $score);
         return $this->view->render('Quiz', $vue);
     }

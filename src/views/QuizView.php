@@ -35,25 +35,11 @@ class QuizView
 
         $quizTypeChoice = [
             new Tile(
-                href: null,
-                symbol: '10²',
-                title: 'puissance',
-                description: 'calcul de puissances',
-                id: 'quizPuissance'
-            ),
-            new Tile(
                     href: null,
-                    symbol: '2x - 5',
-                    title: 'dérivée',
-                    description: 'calcul de dérivées',
-                    id: 'quizDerivee'
-            ),
-            new Tile(
-                    href: null,
-                    symbol: '1 + n',
-                    title: 'Suites logiques',
-                    description: 'calcul de suite logique',
-                    id: 'quizSuiteLogique'
+                    symbol: 'Conversion',
+                    title: 'Conversion',
+                    description: 'jeu de conversion',
+                    id: 'jeuConversion'
             )
         ];
 
@@ -66,47 +52,8 @@ class QuizView
             <?= implode('', $quizTypeChoice) ?>
         </div>
 
-        <div id="d1" class="card form-area activity-panel" hidden>
-            <h2>Questions</h2>
-            <?= $choixNombreQuestions ?>
-        </div>
-
-        <!-- On affiche les questions gen a partir du controleurs -->
-        <div class="card form-area activity-panel">
-            <?php
-            if ($questions !== []):
-            ?>
-            <form action="/index.php?action=quiz" method="post">
-                <input type="hidden" name="quizAction" value="verify">
-                <p>Entrez la puissance de 10 en résultat</p>
-                <ol>
-                    <?php foreach ($questions as $i => $question): ?>
-                    <li>
-                        <?= $question['question'] ?>
-                        <?= new Input(
-                            name: 'reponses[' . $i . ']',
-                            type: 'number'
-                        ) ?>
-                    </li>
-                    <?php endforeach; ?>
-                </ol>
-                <?= new Button(label: 'Vérifier réponses', type: 'submit') ?>
-            </form>
-            <?php if ($score !== null): ?>
-                <p>Votre score : <?= $score ?>/<?= count($questions) ?></p>
-            <?php endif; ?>
-            <?php endif; ?>
-        </div>
-
         <script>
-            const btnPuissance = document.getElementById('quizPuissance');
-            const quiz = document.getElementById('d1');
-            const typeQuiz = document.getElementById('typeQuiz');
 
-            btnPuissance.addEventListener('click', () => {
-                quiz.hidden = !quiz.hidden;
-                typeQuiz.value = 'puissance';
-            })
         </script>
 
         <?php

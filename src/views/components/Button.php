@@ -11,7 +11,7 @@ final class Button extends Component
         private readonly ?string $value = null,
         private readonly ?string $class = null,
         private readonly ?string $onClick = null,
-        private readonly ?string $id = null
+        private readonly ?string $id = null,
     ) {
     }
 
