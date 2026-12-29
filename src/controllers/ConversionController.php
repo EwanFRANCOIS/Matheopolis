@@ -45,6 +45,7 @@ class ConversionController
                 $score++;
             } else if ()
         }
+
         */
 
         $vue = (new ConversionView())->show($questions, $score);
