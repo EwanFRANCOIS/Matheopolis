@@ -9,31 +9,51 @@ use src\views\components\Paragraph;
 
 class ConversionView
 {
-    public function show(array | null $questions, string | null $score): string
+    public function show(array $questions, ?int $score, ?int $currentQuestion): string
     {
+        $base2 = $questions[$currentQuestion]['base2'];
+        $base16 = $questions[$currentQuestion]['base16'];
+
         $zoneCoffre = new Form('/index.php?action=conversion', [
-            new input(
-                    name: 'code1',
-                    label: 'C1',
-                    type: 'text'
+            new Input(
+                name: 'code1',
+                label: 'C1',
+                type: 'text',
+                maxlength: 1
             ),
             new Input(
-                    name: 'code2',
-                    label: 'C2',
-                    type: 'text'
+                name: 'code2',
+                label: 'C2',
+                type: 'text',
+                maxlength: 1
             ),
             new Input(
-                    name: 'code3',
-                    label: 'C3',
-                    type: 'text'
+                name: 'code3',
+                label: 'C3',
+                type: 'text',
+                maxlength: 1
             ),
             new Input(
-                    name: 'code4',
-                    label: 'C4',
-                    type: 'text'
+                name: 'code4',
+                label: 'C4',
+                type: 'text',
+                maxlength: 1
+            ),
+            new Input(
+                name: 'code5',
+                label: 'C5',
+                type: 'text',
+                maxlength: 1
+            ),
+            new Input(
+                name: 'code6',
+                label: 'C6',
+                type: 'text',
+                maxlength: 1
             ),
             new Button(
-                    label: 'Ouvrir'
+                name: 'submit',
+                label: 'Ouvrir'
             )
         ]);
 
@@ -51,16 +71,6 @@ class ConversionView
                 type: 'button'
         );
 
-        $paragrapheTorchQuestion = new Paragraph([
-                "Réalisez les trois conversions ci-dessous pour trouver les deux premier chiffres du code !"
-        ]);
-
-        $buttonVerif = new Button(
-          label: 'Vérifier',
-          type: 'submit',
-          id: 'boutonVerif'
-        );
-
         ob_start();
         ?>
         
@@ -68,9 +78,6 @@ class ConversionView
 
 
         <div class="conversion-board" id="conversion-board">
-            <div id="wall-left" class="wall-view wall-view--left" hidden>
-                <p>Mur de gauche</p>
-            </div>
 
             <div id="wall-front" class="door">
                 <div class="card conversion-safe">
@@ -78,21 +85,16 @@ class ConversionView
                 </div>
             </div>
 
+            <div id="wall-left" class="wall-view wall-view--left" hidden>
+                <p>Mur de gauche</p>
+                <!-- base 2 pour l'instant puis torches -->
+                <?= $base2 ?>
+            </div>
+
             <div id="wall-right" class="wall-view wall-view--right" hidden>
-                <!-- Question conversion base et torches qui s'allument -->
-                <ol>
-                    <?php foreach ($questions as $question): ?>
-                    <li>
-                        <?= $question['enonce'] ?>
-                        <?= new Input(
-                                name: 'answers',
-                                type: 'text',
-                                id: 'binary'
-                        )?>
-                    </li>
-                    <?php endforeach; ?>
-                    <?= $buttonVerif ?>
-                </ol>
+                <p>Mur de droite</p>
+                <!-- base 16 pour l'instant puis note sur le mur -->
+                <?= $base16 ?>
             </div>
 
             <?= $leftArrow ?>
@@ -130,13 +132,6 @@ class ConversionView
                 } else if (currentWall === 'right') {
                     showWall('front');
                 }
-            });
-
-            // Accepte que les nombres binaire 0 et 1 pour les questions des torches
-            document.querySelectorAll('#wall-right input').forEach((input) => {
-               input.addEventListener('input', () => {
-                   input.value = input.value.replace(/[^01]/g, '');
-               });
             });
         </script>
 
