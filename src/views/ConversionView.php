@@ -5,7 +5,7 @@ namespace src\views;
 use src\views\components\Button;
 use src\views\components\Form;
 use src\views\components\Input;
-use src\views\components\Paragraph;
+use src\views\components\Torch;
 
 class ConversionView
 {
@@ -52,23 +52,23 @@ class ConversionView
                 maxlength: 1
             ),
             new Button(
-                name: 'submit',
-                label: 'Ouvrir'
+                label: 'Ouvrir',
+                name: 'submit'
             )
         ]);
 
         $leftArrow = new Button(
-                id: 'arrow-left',
                 label: '‹',
+                type: 'button',
                 class: 'wall-arrow wall-arrow--left',
-                type: 'button'
+                id: 'arrow-left'
         );
 
         $rightArrow = new Button(
-                id: 'arrow-right',
                 label: '›',
+                type: 'button',
                 class: 'wall-arrow wall-arrow--right',
-                type: 'button'
+                id: 'arrow-right'
         );
 
         ob_start();
@@ -86,9 +86,18 @@ class ConversionView
             </div>
 
             <div id="wall-left" class="wall-view wall-view--left" hidden>
-                <p>Mur de gauche</p>
                 <!-- base 2 pour l'instant puis torches -->
                 <?= $base2 ?>
+                <div class="zone-torches-haut">
+                    <?php for ($i = 0; $i < 4; $i++): ?>
+                        <?= new Torch(id: 'torch-' . $i) ?>
+                    <?php endfor; ?>
+                </div>
+                <div class="zone-torches-bas">
+                    <?php for ($i = 0; $i < 4; $i++): ?>
+                        <?= new Torch(id: 'torch-' . $i) ?>
+                    <?php endfor; ?>
+                </div>
             </div>
 
             <div id="wall-right" class="wall-view wall-view--right" hidden>
@@ -132,6 +141,13 @@ class ConversionView
                 } else if (currentWall === 'right') {
                     showWall('front');
                 }
+            });
+
+            // Controle des torches
+            document.querySelectorAll('.torch').forEach((torch) => {
+               torch.addEventListener('click', () => {
+                   torch.classList.toggle('allumee');
+               });
             });
         </script>
 

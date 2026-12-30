@@ -16,11 +16,9 @@ class ActivityController
 
     public function execute(Request $request): Response
     {
-
         if ($request->session('email') === null && $request->session('username') === null) {
             return Response::redirect("index.php?action=login");
         }
-
         if (!$request->post('operation') && $request->get('step') !== 'game') {
             $storyVue = (new StoryView())->show();
             return $this->view->render('Introduction - Activités', $storyVue);
