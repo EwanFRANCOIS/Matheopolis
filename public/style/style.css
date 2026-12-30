@@ -824,6 +824,17 @@ footer {
     grid-column: 1 / -1;
 }
 
+/* Mur droite */
+
+.img-notes {
+    display: flex;
+    justify-content: center;
+    width: 1800px;
+    max-width: 100%;
+    height: auto;
+    margin: 0 auto;
+}
+
 @media (max-width: 600px) {
     .conversion-safe {
         top: 56%;
