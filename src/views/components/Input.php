@@ -12,6 +12,7 @@ final class Input extends Component
         private readonly string $value = '',
         private readonly string $id = '',
         private readonly string $style = '',
+        private readonly int $maxlength = 255,
         private readonly bool $required = true
     ) {
     }
@@ -25,6 +26,7 @@ final class Input extends Component
         $value = $this->e($this->value);
         $style = $this->e($this->style);
         $id = $this->e($this->id);
+        $maxlength = $this->e($this->maxlength);
 
         $html = '<div';
         if ($this->type === 'checkbox') {
@@ -55,6 +57,10 @@ final class Input extends Component
 
         if ($this->required) {
             $html .= ' required';
+        }
+
+        if ($this->maxlength !== 255) {
+            $html .= ' maxlength="' . $maxlength . '"';
         }
 
         if ($style !== '') {
