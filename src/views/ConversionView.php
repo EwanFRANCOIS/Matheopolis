@@ -86,16 +86,20 @@ class ConversionView
             </div>
 
             <div id="wall-left" class="wall-view wall-view--left" hidden>
-                <!-- base 2 pour l'instant puis torches -->
-                <?= $base2 ?>
                 <div class="zone-torches-haut">
                     <?php for ($i = 0; $i < 4; $i++): ?>
-                        <?= new Torch(id: 'torch-' . $i) ?>
+                        <?= new Torch(
+                            isLit: ($base2[$i] ?? '0') === '1',
+                            id: 'torch-' . $i
+                        ) ?>
                     <?php endfor; ?>
                 </div>
                 <div class="zone-torches-bas">
-                    <?php for ($i = 0; $i < 4; $i++): ?>
-                        <?= new Torch(id: 'torch-' . $i) ?>
+                    <?php for ($i = 4; $i < 8; $i++): ?>
+                        <?= new Torch(
+                            isLit: ($base2[$i] ?? '0') === '1',
+                            id: 'torch-' . $i
+                        ) ?>
                     <?php endfor; ?>
                 </div>
             </div>
@@ -142,13 +146,6 @@ class ConversionView
                 } else if (currentWall === 'right') {
                     showWall('front');
                 }
-            });
-
-            // Controle des torches
-            document.querySelectorAll('.torch').forEach((torch) => {
-               torch.addEventListener('click', () => {
-                   torch.classList.toggle('allumee');
-               });
             });
         </script>
 

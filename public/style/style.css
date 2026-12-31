@@ -655,6 +655,18 @@ footer {
     inset: 0;
 }
 
+#wall-left {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 70px;
+}
+
+#wall-left[hidden] {
+    display: none;
+}
+
 .wall-view p {
     position: absolute;
     top: 50%;
@@ -712,65 +724,16 @@ footer {
 
 /* --- TORCHE MUR DE GAUCHE --- */
 
-.torch {
-    position: relative;
-    width: 100px;
-    height: 300px;
-    border: 0;
-    padding: 0;
-    background: none;
-    cursor: pointer;
-}
-
-.zone-torches-haut {
-    display: flex;
-    top: 10%;
-    justify-content: center;
-    gap: 200px;
-}
-
+.zone-torches-haut,
 .zone-torches-bas {
     display: flex;
-    bottom: 10%;
     justify-content: center;
-    gap: 200px;
+    gap: 90px;
 }
 
-.manche {
-    position: absolute;
-    bottom: 0;
-    left: 38px;
-    width: 24px;
-    height: 170px;
-    background: linear-gradient(90deg, #8a5a30, #4a2d16);
-    border-radius: 0 0 8px 8px;
-}
-.tete {
-    position: absolute;
-    bottom: 160px;
-    left: 26px;
-    width: 48px;
-    height: 36px;
-    background: linear-gradient(90deg, #77737f, #38353f);
-    clip-path: polygon(0 0, 100% 0, 80% 100%, 20% 100%);
-}
-
-.flamme {
-    position: absolute;
-    bottom: 190px;
-    left: 35px;
-    width: 60px;
-    height: 60px;
-    border-radius: 50% 0 50% 50%;
-    background: radial-gradient(circle at 65% 65%, #ffffff, #ffa400 45%, #ff3d00 80%);
-    box-shadow: 0 0 40px 12px rgb(179 98 22 / 0.6);
-    transform: scale(0) rotate(-45deg);
-    transform-origin: 50% 85%;
-    transition: transform .5s;
-}
-.torch.allumee .flamme {
-    transform: scale(1) rotate(-45deg);
-    animation: vacille .7s infinite alternate;
+.torch {
+    width: 90px;
+    height: auto;
 }
 
 .door {
@@ -840,12 +803,4 @@ footer {
         top: 56%;
         width: 85%;
     }
-}
-
-/* --- Animations --- */
-
-/* Pour les torches */
-@keyframes vacille {
-    from { transform: scale(1) rotate(-48deg); }
-    to   { transform: scale(1.1, 1.15) rotate(-42deg); }
 }
