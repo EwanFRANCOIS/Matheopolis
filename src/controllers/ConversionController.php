@@ -28,8 +28,8 @@ class ConversionController
             $request->setSession('currentQuestion', 0);
         }
 
-        if (!empty($request->post('action'))) {
-            $action = $request->post('action');
+        if (!empty($request->get('action'))) {
+            $action = $request->get('action');
             $currentQuestion = $request->session('currentQuestion');
 
             if ($action === 'conversion') {

@@ -105,10 +105,12 @@ class ConversionView
             </div>
 
             <div id="wall-right" class="wall-view wall-view--right" hidden>
-                <!-- base 16 pour l'instant puis note sur le mur -->
-                <?= $base16 ?>
                 <!-- Pour lire les notes et faire la conversion, ils doivent lire les caracteres de haut en bas -->
                 <img class="img-notes" src="/Images/Notes.png" alt="Notes mur droite">
+                <!-- Placer les codes hexa gen aleatoirement -->
+                <div class="Note a"><?= $base16[0] ?></div>
+                <div class="Note b"><?= $base16[1] ?></div>
+                <div class="Note c"><?= $base16[2] ?></div>
             </div>
 
             <?= $leftArrow ?>

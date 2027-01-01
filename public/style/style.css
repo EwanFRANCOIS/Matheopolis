@@ -796,7 +796,42 @@ footer {
     max-width: 100%;
     height: auto;
     margin: 0 auto;
+    z-index: 1;
 }
+
+/* Chaque note (les codes hexa) pour les afficher sur l'image */
+
+.Note {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    color: black;
+    font-weight: bold;
+    z-index: 2;
+}
+
+.Note.a {
+    top: 20%;
+    left: 14%;
+    font-size: 32px;
+    transform: rotate(45deg);
+}
+
+.Note.b {
+    top: 35%;
+    left: 48%;
+    font-size: 28px;
+    transform: rotate(-30deg);
+}
+
+.Note.c {
+    top: 50%;
+    left: 20%;
+    font-size: 36px;
+    transform: rotate(15deg);
+}
+
+
 
 @media (max-width: 600px) {
     .conversion-safe {
