@@ -6,55 +6,33 @@ use src\views\components\Button;
 use src\views\components\Form;
 use src\views\components\Input;
 use src\views\components\Torch;
+use src\views\components\Alert;
 
 class ConversionView
 {
-    public function show(array $questions, ?int $score, ?int $currentQuestion): string
+    public function __construct(
+        private readonly ?array $questions = [],
+        private readonly ?int $score = null,
+        private readonly ?int $currentQuestion = 0,
+        private readonly ?string $error = null,
+    ) {
+    }
+
+    public function show(): string
     {
-        $base2 = $questions[$currentQuestion]['base2'];
-        $base16 = $questions[$currentQuestion]['base16'];
+        $questions = $this->questions;
+        $score = $this->score;
+        $currentQuestion = $this->currentQuestion;
+        $error = $this->error;
 
         $zoneCoffre = new Form('/index.php?action=conversion', [
-            new Input(
-                name: 'code1',
-                label: 'C1',
-                type: 'text',
-                maxlength: 1
-            ),
-            new Input(
-                name: 'code2',
-                label: 'C2',
-                type: 'text',
-                maxlength: 1
-            ),
-            new Input(
-                name: 'code3',
-                label: 'C3',
-                type: 'text',
-                maxlength: 1
-            ),
-            new Input(
-                name: 'code4',
-                label: 'C4',
-                type: 'text',
-                maxlength: 1
-            ),
-            new Input(
-                name: 'code5',
-                label: 'C5',
-                type: 'text',
-                maxlength: 1
-            ),
-            new Input(
-                name: 'code6',
-                label: 'C6',
-                type: 'text',
-                maxlength: 1
-            ),
-            new Button(
-                label: 'Ouvrir',
-                name: 'submit'
-            )
+            new Input(name: 'code1', label: 'C1', type: 'text', maxlength: 1),
+            new Input(name: 'code2', label: 'C2', type: 'text', maxlength: 1),
+            new Input(name: 'code3', label: 'C3', type: 'text', maxlength: 1),
+            new Input(name: 'code4', label: 'C4', type: 'text', maxlength: 1),
+            new Input(name: 'code5', label: 'C5', type: 'text', maxlength: 1),
+            new Input(name: 'code6', label: 'C6', type: 'text', maxlength: 1),
+            new Button(label: 'Ouvrir', name: 'submit', type: 'submit', class: 'btn')
         ]);
 
         $leftArrow = new Button(
@@ -71,17 +49,39 @@ class ConversionView
                 id: 'arrow-right'
         );
 
+        $alert = $error !== null && $error !== '' ? new Alert([$error]) : new Alert([]);
+
         ob_start();
         ?>
         
-        <h2>Jeu Conversion</h2>
+        <h2>Jeu Conversion 
+            <?php if (!empty($questions) && $currentQuestion < 3){ ?>
+                | Porte <?= $currentQuestion + 1 ?> /3
+            <?php } ?>
+        </h2>
 
-
+        <?php 
+        if (empty($questions)) { ?>
+            <p>Bienvenue dans le jeu de conversion ! Pour ouvrir les portes, vous devez convertir les codes hexadécimaux en binaire. 
+            Chaque porte est protégée par un code à 6 caractères. Vous devez lire les notes sur le mur droit pour trouver les codes hexadécimaux, puis les convertir en binaire pour ouvrir la porte.</p>
+            <a href="/index.php?action=conversion&start=1" class="btn">Commencer le jeu</a>
+        <?php }         
+        else if ($currentQuestion >= 3) { ?>
+            <p>Bravo, tu as débloqué toutes les portes ! Score : <?= $score ?> /3 </p>
+            <a href="/index.php?action=conversion&start=1" class="btn">Rejouer</a>
+            <a href="/index.php?action=home" class="btn">Retour à l'accueil</a>
+        <?php
+        } else { 
+            $base2 = $questions[$currentQuestion]['base2'];
+            $base16 = $questions[$currentQuestion]['base16']; ?>
+         
         <div class="conversion-board" id="conversion-board">
 
             <div id="wall-front" class="door">
                 <div class="card conversion-safe">
-                    <?= $zoneCoffre ?>
+                    <?php echo $zoneCoffre; ?>
+                    <?= $alert ?>
+                    <?= $questions[$currentQuestion]['code'] ?>
                 </div>
             </div>
 
@@ -152,6 +152,7 @@ class ConversionView
         </script>
 
         <?php
+        }
         return ob_get_clean();
     }
 }

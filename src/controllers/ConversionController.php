@@ -18,7 +18,7 @@ class ConversionController
         $error = null;
 
         // On genere les trois questions
-        if ($request->session('questions') === null) {
+        if ($request->get('start') === '1') {
             $questions = [];
             for ($i = 0; $i < 3; $i++) {
                 $questions[] = $this->genQuestions();
@@ -28,39 +28,34 @@ class ConversionController
             $request->setSession('currentQuestion', 0);
         }
 
-        if (!empty($request->get('action'))) {
-            $action = $request->get('action');
-            $currentQuestion = $request->session('currentQuestion');
+        $questions = $request->session('questions') ?? [];
+        $currentQuestion = (int) ($request->session('currentQuestion') ?? 0);
+        $score = (int) ($request->session('score') ?? 0);
 
-            if ($action === 'conversion') {
-                //comparaison des codes
-                $answer = strtoupper($request->post('code1').$request->post('code2'). $request->post('code3').
+        if ($request->method === 'POST' && $currentQuestion < 3) {
+            //comparaison des codes
+            $answer = strtoupper($request->post('code1').$request->post('code2'). $request->post('code3').
                                 $request->post('code4').$request->post('code5').$request->post('code6'));
-                $code = $request->session('questions')[$currentQuestion]['code'];
-                if ($code === $answer) {
-
-                    // MAJ du score et question suivante
-                    $score = (int) ($request->session('score') ?? 0);
-                    $score++;
-                    $currentQuestion++;
-                    $request->setSession('score', $score);
-                    $request->setSession('currentQuestion', $currentQuestion);
-                    // TODO si currentQuestion >= 3 fin du jeu
-                    if ($currentQuestion >= 3) {
-                        // Fin du jeu
-                    }
-                }
+            $code = $request->session('questions')[$currentQuestion]['code'];
+            if ($code === $answer) {
+                // MAJ du score et question suivante
+                $score++;
+                $currentQuestion++;
+                $request->setSession('score', $score);
+                $request->setSession('currentQuestion', $currentQuestion);
+            } else {
+                $error = 'Mauvaise réponse !';
             }
         }
 
-        $vue = (new ConversionView())->show($request->session('questions'), $request->session('score'), $request->session('currentQuestion'));
+        $vue = (new ConversionView($questions, $score, $currentQuestion, $error))->show();
         return $this->view->render('Conversion', $vue);
     }
 
     public function genQuestions(): array
     {
         $nb1 = rand(1, 255); // 8 torches
-        $nb2 = rand(16, 4095); // 3 carac hexadecimaux
+        $nb2 = rand(16, 999); // 3 carac hexadecimaux
 
         // Conversion des nb et ajoute des 0 pour le bon nb de chiffres
         $base2 = str_pad(decbin($nb1), 8, '0', STR_PAD_LEFT);
